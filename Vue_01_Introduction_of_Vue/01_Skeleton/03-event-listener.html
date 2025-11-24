@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue Click</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+</head>
+
+<body>
+    <div id="app">
+        <h2>클릭 이벤트 처리</h2>
+        <!-- <button v-on:click="count++">{{count}}</button> 이렇게 직접적으로 카운트하는 건 좋지 않은 방법이다-->
+        <!-- v-on 은 EventListener 같은 역할 -->
+        <button v-on:click="plus">{{count}}</button>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue
+        // 뷰 인스턴스 생성
+        const app = createApp({
+            // 변수, 함수 선언
+            setup() {
+                const count = ref(0)
+
+                // 함수 표현식
+                const plus = function () {
+                    count.value++;
+                }
+
+                return {
+                    count,
+                    plus // plus 함수도 쓸 수 있게 반환해줘야 한다.
+                }
+            }
+        })
+
+        app.mount("#app") // 저 #app 영역에 부착해(마운트)
+
+    </script>
+</body>
+
+</html>

@@ -1,32 +1,63 @@
 <!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <title>FirstVueApp</title>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-  </head>
 
-  <body>
-    <div id="app">
-      <h1>{{ message }}</h1>
-      <button @click="count++">Count is: {{ count }}</button>
-    </div>
-    <script>
-      const { createApp, ref } = Vue;
+<head>
+  <meta charset="UTF-8" />
+  <title>FirstVueApp</title>
 
-      const app = createApp({
-        setup() {
-          const message = ref("Hello vue!");
-          const count = ref(0);
+  <!-- Vue 3 CDN을 불러옴 (Vue 라이브러리를 사용하기 위해 필요) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
 
-          return {
-            message,
-            count,
-          };
-        },
-      });
+<!--
 
-      app.mount("#app");
-    </script>
-  </body>
+<script src="https://unpkg.com/vue@3"></script>
+<div id="app">...</div>
+
+  -> 이것이 CDN 방식
+-->
+
+<body>
+  <!-- Vue 앱이 마운트될 영역 -->
+  <!-- 이 div 내부는 Vue가 제어하는 화면이 됨 -->
+   <!-- -->
+  <div id="app">
+    <!-- Vue의 데이터(message)를 출력 -->
+    <h1>{{ message }}</h1>
+    <!-- 버튼 클릭 시 count++ 실행 (Vue 이벤트 등록) -->
+    <button @click="count++">
+      Count is: {{ count }}
+    </button>
+  </div>
+  <script>
+    // Vue 객체에서 createApp, ref 함수만 구조 분해 할당으로 가져오기
+    // createApp: Vue 앱을 생성하는 함수
+    // ref: 반응형(reactive) 데이터를 만드는 함수
+    const { createApp, ref } = Vue;
+
+    // Vue 애플리케이션 생성
+    // createApp() 함수는 Vue가 제공하는 함수
+    const app = createApp({
+      // Vue 3에서 setup()은 Composition API의 시작 지점
+      setup() {
+        // ref()로 반응형 데이터 생성
+        // message.value 에 실제 값이 들어있지만 템플릿에서는 자동으로 값으로 접근됨          
+        const message = ref("Hello vue!");
+
+        // count라는 숫자 상태 변수(reactive)
+        const count = ref(0);
+
+        // setup()에서 반환한 값은 템플릿에서 직접 사용 가능함
+        return {
+          message,
+          count,
+        };
+      },
+    });
+
+    // id="app" 요소에 Vue 앱 장착 (화면에 연결)
+    app.mount("#app");
+  </script>
+</body>
+
 </html>
