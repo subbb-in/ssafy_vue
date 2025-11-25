@@ -11,19 +11,31 @@
   <div id="app">
     <div>반응성 변수 : {{reactiveValue}}</div>
     <div>일반 변수 : {{normalValue}}</div>
+    <!-- @click="updateValues" 는 Vue의 축약 문법 (v-on의 간단버전)-->
+    <!-- <button v-on:click="updateValues">값 업데이트</button> 과 완전히 동일 -->
     <button @click="updateValues">값 업데이트</button>
   </div>
+
   <script>
     const { createApp, ref } = Vue;
 
     const app = createApp({
       setup() {
+        // ref 객체를 사용할 때는 let도 가능하나, const가 정석
         const reactiveValue = ref(100); //반응형 변수
         let normalValue = 10;         //일반 변수
+
+        // 함수 선언 -> 
         const updateValues = function () {
           reactiveValue.value++;
           normalValue++;
+          console.log("reactive:", reactiveValue.value);
+          console.log("normal:", normalValue);
         };
+
+        // 해당 log는 setup()이 실행될 때 딱 한번만 실행되기 때문에 값 갱신이 안됨
+        console.log(normalValue);
+
         return {
           reactiveValue,
           normalValue,
