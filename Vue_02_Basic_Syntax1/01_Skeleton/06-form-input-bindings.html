@@ -8,8 +8,10 @@
 
   <body>
     <div id="app">
+      <input type="text" :value="inputText1" @input="onInput">
       <p>{{inputText1}}</p>
       <hr />
+      <input type="text" v-model="inputText2">
       <p>{{inputText2}}</p>
     </div>
     <script>
@@ -17,11 +19,16 @@
 
       const app = createApp({
         setup() {
-          const inputText1 = ref("");
+          const inputText1 = ref("123");
           const inputText2 = ref("");
+
+          const onInput = function(){
+            inputText1.value = event.target.value
+          }
           return {
             inputText1,
             inputText2,
+            onInput
           };
         },
       });

@@ -1,64 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    /* 할 일이 완료 되었을 때 적용할 CSS 클래스 */
+    .is-completed {
+      text-decoration: line-through;
+      /* 취소선 */
+    }
+  </style>
 </head>
+
 <body>
   <div id="app">
-    <h1>{{title}}</h1>
-    <p>평균 점수 : {{avgScore}}</p>
-    <button @click="cal_average">평균 점수 계산</button>
+    <h1>Todo Application</h1>
     <hr>
-    <p>전체 점수 목록 : {{ scores }}</p>
 
-    <p>방학 여부 : {{is_vacation.status ? "방학입니다" : "방학이 아닙니다."}}</p>
+    <!-- 
+      @submit.prevent="addTodo"
+      - form이 제출될 때(addTodo 실행 시점)
+      - 기본 동작(페이지 새로고침)을 막고(.prevent)
+      - addTodo 함수를 실행한다.
+    -->
+    <form @submit.prevent="addTodo">
+      <fieldset>
+        <legend>할일 입력</legend>
+
+        <!-- 
+          v-model.trim="input"
+          - input 태그와 setup의 input(ref) 값을 양방향 바인딩
+          - 사용자가 입력하면 input.value가 자동으로 변경
+          - .trim 수식어: 앞뒤 공백 자동 제거
+        -->
+        <input type="text" placeholder="할일을 입력해주세요~" v-model.trim="input">
+        <!-- form 안에서 type을 안 쓰면 기본이 submit -->
+        <button>등록</button>
+
+        <!-- submit 버튼을 또 하나 둔 예시 -->
+        <input type="submit" value="넣어">
+      </fieldset>
+    </form>
+
+    <!-- 
+      todos 배열을 순회하며 li를 반복 렌더링
+      - v-for="todo in todos" : todos 배열의 각 요소를 todo로 받음
+      - :key="todo.id" : 각 항목을 고유하게 식별하기 위한 key (성능 + 경고 방지)
+    -->
+    <ul>
+      <li v-for="todo in todos" :key="todo.id">
+        <!-- 
+          v-model="todo.ok"
+          - 체크박스의 체크 여부를 todo.ok 값과 양방향 바인딩
+          - 체크하면 true, 해제하면 false가 됨
+        -->
+        <input type="checkbox" v-model="todo.ok">
+
+        <!-- 
+          :class="{ 'is-completed': todo.ok }"
+          - todo.ok가 true이면 is-completed 클래스를 적용
+          - 즉, 완료된 할 일에만 취소선 표시
+        -->
+        <span :class="{ 'is-completed': todo.ok }">
+          {{ todo.text }}
+        </span>
+
+        <!-- 
+          삭제 버튼
+          - 클릭하면 deleteTodo(todo.id) 실행
+          - 해당 todo의 id를 인자로 넘겨줌
+        -->
+        <button @click="deleteTodo(todo.id)">삭제</button>
+      </li>
+    </ul>
   </div>
-  <script>
 
-    const { createApp, ref } = Vue;
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    // Vue 전역 객체에서 createApp, ref만 구조 분해 할당으로 가져오기
+    const { createApp, ref } = Vue
 
     const app = createApp({
+      setup() {
+        // 사용자가 입력 중인 텍스트를 저장하는 반응형 변수
+        // 초기값은 빈 문자열
+        const input = ref("")
 
-        setup() {
+        // 할 일 목록을 저장하는 반응형 배열
+        // 각 요소는 { id, text, ok } 형태의 객체
+        const todos = ref([])
 
-            const title = ref("점수표");
-            const avgScore = ref(null);
-            const scores = ref([3,5,2,8,1,3]);
-            const is_vacation = ref({
-                status : true
-            });
+        // 할 일 추가 함수
+        const addTodo = function () {
+          // input 안의 내용만 가지고 오기
+          // input.value가 빈 문자열이 아니면(공백만 입력하는 것 방지)
+          if (input.value !== '') {
+            // 새 todo 객체 생성
+            const tmp = {
+              // id: Date.now() → 현재 시간을 밀리초 단위로 사용 (간단한 고유 id)
+              id: Date.now(),
+              // text: input에 사용자가 입력한 내용
+              text: input.value,
+              // 체크박스 상태 (초기에는 완료되지 않았으므로 false)
+              ok: false
+            }
 
-            const cal_average = () => {
-                const sum = scores.value.reduce((acc, cur) => acc + cur, 0);
-                avgScore.value = sum /scores.value.length;                
-            };
+            // todos 배열에 새 todo를 추가
+            // ref이기 때문에 실제 배열은 todos.value에 들어있음
+            // todos.value 는 배열 그 자체
+            // todos.value.push() 배열 메서드(추가) 가능
+            // todos.value.splice() 배열 메서드(삭제) 가능
+            todos.value.push(tmp)
 
-            return {
-                title, 
-                avgScore,
-                scores,
-                is_vacation,
-                cal_average,
-            };
-        },
-    });
-    
-    app.mount("#app");
-    /*
-      
-      2. 각 변수를 작성한다.
-        -  변수에 null을 할당한다.
-        - scores 변수에, 임의로 작성한 정수를 요소로 하는 배열을 할당한다.
-        - is_vacation 변수에 상태정보를 담고 있는 객체를 할당한다. 
-        - 키는 status 값은 boolean 타입으로 작성한다.
-        - 단, ref 함수를 사용하여 반응성을 가지는 참조 변수로 만들어야 한다.
-      3. 각 데이터는 template을 수정하여 적절하게 표기 될 수 있도록 작성한다.
-      4. cal_average 함수를 정의하고, `평균 점수 계산` 버튼을 클릭하면 함수가 작동하도록 한다.
-        - cal_average 함수는 scores 배열에 담긴 정수의 평균 값을 avgScore에 할당한다.
-    */
+            // 입력창 초기화
+            input.value = ''
+          }
+        }
+
+        // 할 일 삭제 함수
+        // id: 삭제하고 싶은 todo의 id
+        const deleteTodo = function (id) {
+          // console.log(id)  // 어떤 id가 넘어왔는지 확인용
+
+          // todos.value 배열에서 해당 id를 가진 요소의 인덱스를 찾음
+          const idx = todos.value.findIndex((todo) => {
+            return todo.id === id
+          })
+          /*
+          // 위 코드를 더 짧게 쓰면 (return과 중괄호 생략 가능)
+          const idx = todos.value.findIndex((todo) =>
+            todo.id === id
+          )
+          */
+
+          console.log(idx) // 찾은 인덱스 확인용 (없으면 -1)
+
+          // idx가 -1이 아니라면, 즉 해당 id를 가진 todo가 존재하면
+          if (idx !== -1) {
+            // splice(시작인덱스, 삭제개수)
+            // 해당 인덱스의 요소 하나를 삭제
+            todos.value.splice(idx, 1)
+          }
+        }
+
+        // 템플릿에서 사용할 변수/함수들을 반환
+        return {
+          todos,      // 할 일 목록
+          addTodo,    // 할 일 추가 함수
+          input,      // 입력값
+          deleteTodo  // 할 일 삭제 함수
+        }
+      }
+    })
+
+    // id="app" 요소에 Vue 앱 장착 (mount)
+    app.mount('#app')
   </script>
 </body>
+
 </html>
